@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMental AI</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@200..800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>SmartMental AI</h1>
+        <p>Your Mental Wellness Companion</p>
+    </div>
+
+    <div class="settings">
+        <div class="setting-group">
+            <label for="styleSelect">Language Style</label>
+            <select id="styleSelect">
+                <option value="formal">Formal</option>
+                <option value="casual">Casual</option>
+                <option value="motivator">Motivator</option>
+            </select>
+        </div>
+
+        <div class="setting-group">
+            <label>Your Mood Today</label>
+            <div class="mood">
+                <button class="mood-btn">😊</button>
+                <button class="mood-btn">🙂</button>
+                <button class="mood-btn">😐</button>
+                <button class="mood-btn">😔</button>
+                <button class="mood-btn">😭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chatBox" class="chat-box">
+        <div class="bot">
+            👋 Hello!
+            I am <b>SmartMental AI</b>.
+            I'm ready to be your chatting buddy. Tell me what you're feeling today!
+        </div>
+    </div>
+
+    <div class="upload-area">
+        <input type="file" id="imageInput" accept="image/*">
+        <button id="uploadBtn">
+            Upload Image
+        </button>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="message" placeholder="Start typing...">
+        <button id="sendBtn">
+            Send
+        </button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
