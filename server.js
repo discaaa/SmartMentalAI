@@ -31,7 +31,7 @@ app.get("/", (req, res) => {
 app.post("/chat", async (req, res) => {
 
     try {
-        const { message, style } = req.body;
+        const {message, style, mood} = req.body;
         let stylePrompt = "";
         switch(style){
             case "formal":
@@ -47,6 +47,27 @@ app.post("/chat", async (req, res) => {
                 stylePrompt = "";
         }
 
+        let moodPrompt = "";
+        switch (mood) {
+            case "happy":
+                moodPrompt = "Pengguna memilih mood awal: happy. Pengguna sedang merasa sangat senang. Gunakan informasi ini sebagai konteks tambahan. Jika isi pesan terbaru bertentangan dengan mood yang dipilih, lebih percayai isi pesan pengguna.";
+                break;
+            case "good":
+                moodPrompt = "Pengguna memilih mood awal: good. Pengguna sedang merasa cukup baik. Gunakan informasi ini sebagai konteks tambahan. Jika isi pesan terbaru bertentangan dengan mood yang dipilih, lebih percayai isi pesan pengguna.";
+                break;
+            case "neutral":
+                moodPrompt = "Pengguna memilih mood awal: neutral. Pengguna sedang merasa biasa saja. Gunakan informasi ini sebagai konteks tambahan. Jika isi pesan terbaru bertentangan dengan mood yang dipilih, lebih percayai isi pesan pengguna.";
+                break;
+            case "sad":
+                moodPrompt = "Pengguna memilih mood awal: sad. Pengguna sedang merasa sedih. Berikan respons yang lebih empati. Gunakan informasi ini sebagai konteks tambahan. Jika isi pesan terbaru bertentangan dengan mood yang dipilih, lebih percayai isi pesan pengguna.";
+                break;
+            case "stressed":
+                moodPrompt = "Pengguna memilih mood awal: stressed. Pengguna sedang merasa stres. Gunakan bahasa yang menenangkan dan suportif. Gunakan informasi ini sebagai konteks tambahan. Jika isi pesan terbaru bertentangan dengan mood yang dipilih, lebih percayai isi pesan pengguna.";
+                break;
+            default:
+                moodPrompt = "";
+        }
+
         history.push({
             role:"user",
             text:message
@@ -57,23 +78,25 @@ app.post("/chat", async (req, res) => {
             .join("\n");
 
         const prompt = `
-Kamu adalah MindCare AI.
+            Kamu adalah SmartMental AI.
 
-Tugasmu:
+            Tugasmu:
 
-- Menjadi teman ngobrol.
-- Fokus pada mental wellness.
-- Jangan mendiagnosis penyakit.
-- Gunakan Bahasa Indonesia.
-- Jawab dengan empati.
-- Berikan tips sederhana.
-- Jika user menunjukkan tanda ingin menyakiti diri sendiri, arahkan mencari bantuan profesional.
+            - Menjadi teman ngobrol.
+            - Fokus pada mental wellness.
+            - Jangan mendiagnosis penyakit.
+            - Gunakan Bahasa Indonesia.
+            - Jawab dengan empati.
+            - Berikan tips sederhana.
+            - Jika user menunjukkan tanda ingin menyakiti diri sendiri, arahkan mencari bantuan profesional.
 
-${stylePrompt}
-Riwayat:
-${conversation}
-Jawab pesan terakhir pengguna.
-`;
+            ${stylePrompt}
+            ${moodPrompt}
+            Riwayat Percakapan:
+            ${conversation}
+            Jawab pesan terakhir pengguna.
+        `;
+
         const response = await ai.models.generateContent({
             model:"gemini-3.5-flash-lite", contents:prompt
         });
@@ -101,7 +124,7 @@ app.post("/upload", upload.single("image"), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({
-                message: "Tidak ada gambar."
+                message: "No image uploaded."
             });
         }
 
@@ -111,7 +134,7 @@ app.post("/upload", upload.single("image"), async (req, res) => {
         const response = await ai.models.generateContent({
             model: "gemini-3.5-flash-lite", 
             contents: [
-                {text: `Kamu adalah MindCare AI. Jelaskan isi gambar ini dengan bahasa Indonesia. Jika gambar berisi tulisan, bacakan isi tulisannya. Jika gambar menunjukkan ekspresi emosi, jelaskan secara hati-hati tanpa mendiagnosis.`},
+                {text: `Kamu adalah SmartMental AI. Jelaskan isi gambar ini dengan bahasa Indonesia. Jika gambar berisi tulisan, bacakan isi tulisannya. Jika bacaan panjang, gunakan heading atau bullet. Jika gambar menunjukkan ekspresi emosi, jelaskan secara hati-hati tanpa mendiagnosis.`},
                 {inlineData: {mimeType: mimeType, data: base64Image}}
             ]
         });

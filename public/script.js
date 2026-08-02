@@ -1,11 +1,13 @@
 const chatBox = document.getElementById("chatBox");
 const messageInput = document.getElementById("message");
 const sendBtn = document.getElementById("sendBtn");
+const clearBtn = document.getElementById("clearBtn");
 const uploadBtn = document.getElementById("uploadBtn");
 const imageInput = document.getElementById("imageInput");
 const styleSelect = document.getElementById("styleSelect");
 
 sendBtn.addEventListener("click", sendMessage);
+clearBtn.addEventListener("click", clearChat);
 
 messageInput.addEventListener("keypress", function (e) {
     if (e.key === "Enter") {
@@ -13,19 +15,50 @@ messageInput.addEventListener("keypress", function (e) {
     }
 });
 
+function getTime(){
+    const now = new Date();
+    return now.toLocaleTimeString([],{
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+}
+
+document.getElementById("welcomeTime").textContent = getTime();
+
+let selectedMood = "neutral";
+const moodButtons = document.querySelectorAll(".mood-btn");
+
+moodButtons.forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        moodButtons.forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMood = btn.dataset.mood;
+    });
+});
+
 async function sendMessage() {
     const message = messageInput.value.trim();
     if (!message) return;
     chatBox.innerHTML += `
         <div class="user">
-            👤 ${message}
+            <div class="message">
+                ${message}
+            </div>
+
+            <div class="time">
+                <small>${getTime()}</small>
+            </div>
         </div>
     `;
     chatBox.scrollTop = chatBox.scrollHeight;
     messageInput.value = "";
     chatBox.innerHTML += `
         <div class="bot typing" id="typing">
-            SmartMental is typing...
+            <div class="dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
         </div>
     `;
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -37,14 +70,21 @@ async function sendMessage() {
             },
             body: JSON.stringify({
                 message: message,
-                style: styleSelect.value
+                style: styleSelect.value,
+                mood: selectedMood
             })
         });
         const data = await response.json();
         document.getElementById("typing").remove();
         chatBox.innerHTML += `
             <div class="bot">
-                🤖 ${formatMessage(data.reply)}
+                <div class="message">
+                    ${formatMessage(data.reply)}
+                </div>
+                
+                <div class="time">
+                    <small>${getTime()}</small>
+                </div>
             </div>
         `;
         chatBox.scrollTop = chatBox.scrollHeight;
@@ -58,6 +98,24 @@ async function sendMessage() {
     }
 }
 
+async function clearChat(){
+    const response = await fetch("/clear",{
+        method:"POST"
+    });
+
+    const data = await response.json();
+
+    chatBox.innerHTML = `
+        <div class="bot">
+            <div class="message">
+                Chat cleared.<br><br>
+                Hello! I am <b>SmartMental AI</b>.<br>
+                How are you feeling today?
+            </div>
+        </div>
+    `;
+}
+
 uploadBtn.addEventListener("click", async () => {
     const file = imageInput.files[0];
     if (!file) {
@@ -69,7 +127,13 @@ uploadBtn.addEventListener("click", async () => {
     formData.append("image", file);
     chatBox.innerHTML += `
         <div class="user">
-            Sending image...
+            <div class="message">
+                Sending image...
+            </div>
+
+            <div class="time">
+                ${getTime()}
+            </div>
         </div>
     `;
 
@@ -81,7 +145,13 @@ uploadBtn.addEventListener("click", async () => {
     const data = await response.json();
     chatBox.innerHTML += `
         <div class="bot">
-            🤖 ${formatMessage(data.reply)}
+            <div class="message">
+                ${formatMessage(data.reply)}
+            </div>
+
+            <div class="time">
+                ${getTime()}
+            </div>
         </div>
     `;
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -89,6 +159,7 @@ uploadBtn.addEventListener("click", async () => {
 
 function formatMessage(text) {
     return text
-        .replace(/\n/g, "<br>")
-        .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
+        .replace(/\*\*(.*?)\*\*/g,"<b>$1</b>")
+        .replace(/\n/g,"<br>")
+        .replace(/^- (.*)$/gm,"• $1");
 }

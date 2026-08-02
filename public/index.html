@@ -33,20 +33,24 @@
         <div class="setting-group">
             <label>Your Mood Today</label>
             <div class="mood">
-                <button class="mood-btn">😊</button>
-                <button class="mood-btn">🙂</button>
-                <button class="mood-btn">😐</button>
-                <button class="mood-btn">😔</button>
-                <button class="mood-btn">😭</button>
+                <button class="mood-btn" data-mood="happy">😊</button>
+                <button class="mood-btn" data-mood="good">🙂</button>
+                <button class="mood-btn" data-mood="neutral">😐</button>
+                <button class="mood-btn" data-mood="sad">😔</button>
+                <button class="mood-btn" data-mood="stressed">😭</button>
             </div>
         </div>
     </div>
 
     <div id="chatBox" class="chat-box">
         <div class="bot">
-            👋 Hello!
-            I am <b>SmartMental AI</b>.
-            I'm ready to be your chatting buddy. Tell me what you're feeling today!
+            <div class="message">
+                Hello!<br>
+                I am <b>SmartMental AI</b>.<br>
+                I'm ready to be your chatting buddy.
+            </div>
+
+            <div class="time" id="welcomeTime"></div>
         </div>
     </div>
 
@@ -62,7 +66,15 @@
         <button id="sendBtn">
             Send
         </button>
+        <button id="clearBtn">
+            Clear Chat
+        </button>
     </div>
+    <footer>
+        <div class="disclaimer">
+        <b>Disclaimer:</b> SmartMental AI is not a substitute for a psychologist or healthcare professional. If you are experiencing a crisis or feel an urge to harm yourself, please contact someone close to you or a professional service immediately.
+        </div>
+    </footer>
 </div>
 
 <script src="script.js"></script>
